@@ -323,7 +323,12 @@ class WebAppManagerWindow:
             shutil.copyfile(icon, new_path)
             icon = new_path
         if self.edit_mode:
+            old_icon = self.selected_webapp.icon
             self.manager.edit_webapp(self.selected_webapp.path, name, desc, browser, url, icon, category, custom_parameters, self.selected_webapp.codename, isolate_profile, navbar, privatewindow)
+            if os.path.dirname(old_icon) == ICONS_DIR and os.path.exists(old_icon):
+                # Remove the previous icon, unless a web app still uses it.
+                if old_icon not in [webapp.icon for webapp in self.manager.get_webapps()]:
+                    os.remove(old_icon)
             self.load_webapps()
         else:
             self.manager.create_webapp(name, desc, url, icon, category, browser, custom_parameters, isolate_profile, navbar,
